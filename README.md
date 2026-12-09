@@ -1,34 +1,30 @@
-# Kelonaleads
+# 📈 Kelonaleads — CRM & Prospecting Platform
 
-Kelonaleads is a CRM and prospecting platform: it centralizes prospects and companies, runs a
-drag-and-drop sales pipeline with revenue forecasting, finds new business leads automatically via
-Google Maps, and drafts/sends outreach emails — using a free local AI model by default instead of a
-paid API.
+> A CRM that finds new business leads on Google Maps, tracks them through a drag-and-drop sales pipeline, and drafts outreach emails with a **free local AI model**.
 
-It's a decoupled application: a Laravel API backend and a separate React single-page app, talking
-over HTTP. There is no server-rendered HTML — the frontend is a static build served independently.
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?logo=php&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
 
-## Features
+<!-- Add screenshots here: pipeline board, dashboard, prospect page.
+![Pipeline](docs/pipeline.png) -->
 
-- **Prospects & companies** — contact records, company records, tagging, activity timeline, CSV/XLSX
-  import and export with automatic duplicate detection (email/phone exact match, fuzzy name match).
-- **Sales pipeline (Kanban)** — drag-and-drop deal board with configurable stages, per-stage win
-  probability, and a live revenue forecast bar (expected / best case / worst case / stale deals).
-- **Automated prospecting** — searches Google Maps for businesses matching a keyword + location via
-  [SerpApi](https://serpapi.com) (100 free searches/month, no card required) and turns results into
-  Company + Prospect records.
-- **AI-assisted outreach emails** — drafts personalized cold emails using a local [Ollama](https://ollama.com)
-  model (free, no API key, runs on your machine) with a deterministic template as a fallback if Ollama
-  isn't running. Real sending goes through [Resend](https://resend.com), with working open/click
-  tracking on every email.
-- **Sequences** — multi-step drip campaigns (templates or AI-drafted steps), enrolled per prospect,
-  advanced automatically by a scheduled command.
-- **Dashboard** — lead velocity, source breakdown, qualification rate, recent activity.
-- **Team & access control** — five roles (Owner, Admin, Manager, Commercial, Viewer), row-level data
-  isolation (non-management roles only see their own records), optional TOTP two-factor
-  authentication, and self-service API key (personal access token) management.
+Kelonaleads is a decoupled application: a **Laravel API** backend and a separate **React single-page app**, talking over HTTP. There is no server-rendered HTML. The frontend is a static build served independently.
 
-## Tech stack
+## ✨ Features
+
+- **Prospects & companies**: contact and company records, tags, activity timeline, CSV/XLSX import and export with automatic duplicate detection (exact email/phone match, fuzzy name match).
+- **Sales pipeline (Kanban)**: drag-and-drop deal board with configurable stages, per-stage win probability and a live revenue forecast (expected, best case, worst case, stale deals).
+- **Automated prospecting**: searches Google Maps for businesses by keyword and location through [SerpApi](https://serpapi.com) (100 free searches a month, no card) and turns the results into Company and Prospect records.
+- **AI-assisted outreach**: drafts personalised cold emails with a local [Ollama](https://ollama.com) model (free, no API key), with a deterministic template as fallback. Sending goes through [Resend](https://resend.com), with open and click tracking on every email.
+- **Sequences**: multi-step drip campaigns (templates or AI-drafted steps), enrolled per prospect and advanced automatically by a scheduled command.
+- **Dashboard**: lead velocity, source breakdown, qualification rate and recent activity.
+- **Team & access control**: five roles (Owner, Admin, Manager, Commercial, Viewer), row-level data isolation, optional TOTP two-factor authentication and personal API keys.
+
+## 🧱 Tech stack
 
 | Layer | Stack |
 |---|---|
@@ -37,33 +33,42 @@ over HTTP. There is no server-rendered HTML — the frontend is a static build s
 | Database | MySQL (or SQLite for a zero-config local trial) |
 | Optional integrations | Ollama (local AI), Resend (email), SerpApi (prospecting) |
 
-## Prerequisites
+## 🏗 Architecture
 
-- PHP 8.2 or later, with the extensions Laravel 12 requires (mbstring, pdo, openssl, tokenizer, xml,
-  ctype, json, bcmath, fileinfo)
+```mermaid
+flowchart LR
+    U[User] --> FE[React SPA]
+    FE -- REST + Sanctum token --> API[Laravel API]
+    API --> DB[(MySQL / SQLite)]
+    API --> OL[Ollama<br/>email drafting]
+    API --> RS[Resend<br/>email sending]
+    API --> SP[SerpApi<br/>Google Maps leads]
+    SCH[Scheduler] --> API
+```
+
+## 🚀 Quick start
+
+### Prerequisites
+
+- PHP 8.2+ with the extensions Laravel 12 requires (mbstring, pdo, openssl, tokenizer, xml, ctype, json, bcmath, fileinfo)
 - Composer 2
 - Node.js 18+ and npm
-- A database: either MySQL 8+ (recommended) or nothing at all if you use SQLite for local trials
-- Optional: [Ollama](https://ollama.com) installed locally for free AI email drafting
-  (`ollama pull llama3.2` after installing)
+- MySQL 8+ (recommended), or nothing at all if you use SQLite
+- Optional: [Ollama](https://ollama.com) with `ollama pull llama3.2`
 
-## Setting up on a new machine
-
-These steps assume you've copied or cloned the project folder onto the new machine (there is no
-public Git remote yet — see [Version control](#version-control-not-yet-set-up) below).
-
-### 1. Backend (Laravel API)
+### 1. Backend
 
 ```bash
+git clone https://github.com/Hassanezz11/kelonaleads.git
+cd kelonaleads
 composer install
 cp .env.example .env
 php artisan key:generate
 ```
 
-Open `.env` and configure:
+Edit `.env`:
 
-- **Database** — either leave `DB_CONNECTION=sqlite` (simplest: run
-  `touch database/database.sqlite` and skip straight to migrating), or switch to MySQL:
+- **Database**: keep `DB_CONNECTION=sqlite` (then run `touch database/database.sqlite`), or use MySQL:
   ```
   DB_CONNECTION=mysql
   DB_HOST=127.0.0.1
@@ -72,98 +77,65 @@ Open `.env` and configure:
   DB_USERNAME=root
   DB_PASSWORD=
   ```
-- **Frontend origin(s)** — `FRONTEND_URLS` must list whatever URL(s) the React app will be served
-  from (defaults already cover local dev on port 3000).
-- **Optional integrations** — see the [environment variables](#environment-variables) table below.
-  The app runs and is fully usable with all of these left blank; each feature just falls back to a
-  safe default (template emails instead of AI, no real email sending, prospecting disabled) until
-  configured.
+- **`FRONTEND_URLS`**: the origin(s) the React app is served from (local dev on port 3000 is already covered).
 
-Then run migrations and start the API:
+Then:
 
 ```bash
 php artisan migrate
-php artisan db:seed --class=AdminUserSeeder   # optional: creates one demo account per role
-composer run dev
+php artisan db:seed --class=AdminUserSeeder   # optional: one demo account per role
+composer run dev                              # API + queue + logs on http://localhost:8000
 ```
 
-`composer run dev` starts the API server, the queue listener, and the log viewer together. The API
-is now on `http://localhost:8000`.
-
-The seeder creates five accounts (all password `password`) if you want to try each role:
-`owner@example.com`, `admin@example.com`, `manager@example.com`, `commercial@example.com`,
-`viewer@example.com`.
-
-### 2. Frontend (React SPA)
-
-In a separate terminal:
+### 2. Frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env
-npm run dev
+cp .env.example .env     # set VITE_API_URL if your API is not on localhost:8000
+npm run dev              # http://localhost:3000
 ```
 
-Open `http://localhost:3000`. If your API isn't on `localhost:8000`, set `VITE_API_URL` in
-`frontend/.env` first.
+### 3. First login
 
-### 3. Register your first account
+The seeder creates five demo accounts (`owner@`, `admin@`, `manager@`, `commercial@`, `viewer@example.com`) with the password `password`.
+⚠️ Demo only. Change these passwords or skip the seeder before going live.
 
-Visit `/register` — self-registration always creates a **Commercial** account (the standard sales
-rep role, restricted to their own data), and the account can't log in yet: every self-registration
-starts **pending approval**. Log in as the seeded `owner@example.com` account, go to
-**Settings → Team**, and approve (or reject) it from the "Pending approval" list.
+New sign-ups are created as **Commercial** accounts and wait for approval. Log in as the owner and approve them in **Settings → Team**. The Owner role is fixed and can only be provisioned by the seeder or directly in the database.
 
-The Owner role itself is fixed — it's only ever provisioned by the seeder (or directly in the
-database), and can't be created, requested, or promoted to from anywhere in the app, including by
-an existing Owner. Owner/Admin can create Admin, Manager, Commercial, or Viewer accounts directly
-from **Settings → Team** — those are approved immediately, since a manager is vouching for them.
+## ⚙️ Environment variables
 
-## Environment variables
-
-All of these live in the backend's `.env`. Everything below is optional — the app degrades
-gracefully (with a clear message) if a given integration isn't configured.
+Everything here is optional. The app falls back to a safe default when an integration is not configured.
 
 | Variable | Purpose | Where to get it |
 |---|---|---|
-| `OLLAMA_URL`, `OLLAMA_MODEL` | Free local AI for email drafting | Install [ollama.com](https://ollama.com), `ollama pull llama3.2` — defaults already match a default install |
-| `ANTHROPIC_API_KEY` | Optional hosted AI model instead of/alongside Ollama | [console.anthropic.com](https://console.anthropic.com) — not currently wired into any code path |
-| `RESEND_API_KEY` | Sends real outreach emails (falls back to just logging them if unset) | [resend.com](https://resend.com) — verify a sending domain to email arbitrary recipients |
-| `SERPAPI_API_KEY` | Powers the "Find Prospects" Google Maps search | [serpapi.com](https://serpapi.com) — 100 free searches/month, no card |
-| `FRONTEND_URLS` | Comma-separated origins allowed to call the API (CORS) | Set to your real frontend URL(s) in production |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | Free local AI for email drafting | [ollama.com](https://ollama.com) |
+| `RESEND_API_KEY` | Sends real emails (otherwise they are only logged) | [resend.com](https://resend.com) |
+| `SERPAPI_API_KEY` | Powers "Find Prospects" (Google Maps) | [serpapi.com](https://serpapi.com) |
+| `FRONTEND_URLS` | Allowed origins for CORS | Your frontend URL(s) |
 
-## Team, roles & security
+## 🔐 Roles & security
 
-Configured from **Settings** in the app (nav sidebar) once logged in:
+- **Owner / Admin**: manage the team and see all data.
+- **Manager**: sees all data, cannot manage accounts.
+- **Commercial / Viewer**: see only their own records. Viewer is read-only.
+- **2FA**: optional TOTP per account, with recovery codes.
+- **API keys**: each user can create and revoke personal access tokens in **Settings → API Keys**.
 
-- **Roles** — Owner and Admin manage the team (invite users, change roles, deactivate accounts) and
-  see every user's data. Manager also sees everyone's data but can't manage accounts. Commercial and
-  Viewer only see their own records; Viewer is read-only everywhere.
-- **Two-factor authentication** — optional, per-account, TOTP-based (any authenticator app). Once
-  enabled, login requires the 6-digit code (or a recovery code) as a second step.
-- **API keys** — each user can generate/revoke their own named personal access tokens under
-  **Settings → API Keys**, for scripting or integrations against the API directly.
+## 🏭 Production checklist
 
-## Production deployment notes
+- `APP_ENV=production`, `APP_DEBUG=false`, and real values for `APP_URL` and `FRONTEND_URLS`
+- `composer install --no-dev --optimize-autoloader`, then `php artisan config:cache route:cache view:cache`
+- `npm run build` inside `frontend/`, and serve `frontend/dist` as static files
+- Add a cron entry that runs `php artisan schedule:run` every minute. The email-sequence command (`app:process-email-sequences`) depends on it.
+- Rotate or remove the demo accounts
 
-This section is a starting checklist, not a full ops runbook:
+## 🗺 Roadmap
 
-- Set `APP_ENV=production` and `APP_DEBUG=false` — with debug off, API errors return a generic JSON
-  message instead of a stack trace (this is enforced for all `/api/*` routes regardless of the debug
-  flag, as a safety net).
-- Set real values for `APP_URL` and `FRONTEND_URLS`.
-- Run `composer install --no-dev --optimize-autoloader` and `php artisan config:cache route:cache
-  view:cache` on deploy.
-- Build the frontend once with `npm run build` (inside `frontend/`) and serve the resulting
-  `frontend/dist` as static files — it does not need Node running in production.
-- The email-sequence scheduler (`app:process-email-sequences`, runs every 5 minutes) only fires if a
-  real cron entry calls `php artisan schedule:run` every minute — this doesn't run on its own.
-- Rotate the demo seeded accounts' passwords (or don't run the seeder at all) before going live.
+- [ ] Optional hosted AI provider alongside Ollama
+- [ ] Screenshots and a public demo
+- [ ] Docker setup
 
-### Version control (not yet set up)
+## 👤 Author
 
-This project isn't currently in a Git repository. Before doing any serious ongoing work — and
-definitely before deploying — run `git init`, commit, and push to a remote. `.env` is already
-covered by `.gitignore` so secrets won't be committed by accident, but that protection only exists
-once version control is actually in place.
+**Hassan Ezzouhir** — [GitHub](https://github.com/Hassanezz11) · [Portfolio](https://ezrhassan.vercel.app)
